@@ -8,12 +8,16 @@ def detect_chords(y_harmonic, sr, beats, duration, key_info=None):
     if len(beats) < 2:
         return []
         
-    # Calculate CQT Chroma
+    # Calculate STFT Chroma
     chromagram = librosa.feature.chroma_stft(y=y_harmonic, sr=sr)
     
     # Temporal smoothing (median filtering on frames)
     # Window size of 9 frames (~200ms depending on hop length)
-    chromagram_smooth = scipy.signal.medfilt2d(chromagram, kernel_size=(1, 9))
+    kernel_cols = min(9, chromagram.shape[1])
+    if kernel_cols % 2 == 0:
+        kernel_cols -= 1
+    kernel_cols = max(1, kernel_cols)
+    chromagram_smooth = scipy.signal.medfilt2d(chromagram, kernel_size=(1, kernel_cols))
     
     # We will segment by beat. (Can also do half-beat if needed, but beat is standard)
     analysis_beats = beats.copy()
