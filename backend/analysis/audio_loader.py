@@ -17,8 +17,8 @@ def load_audio(file_path: str):
         # Normalize audio reasonably
         y = librosa.util.normalize(y)
         
-        # Harmonic-Percussive Source Separation
-        y_harmonic, y_percussive = librosa.effects.hpss(y, margin=(1.0, 1.0))
+        # Bypass Harmonic-Percussive Source Separation to save CPU on Render Free Tier
+        y_harmonic, y_percussive = y, y
         
         return y, y_harmonic, y_percussive, sr, duration
     except HTTPException as e:
