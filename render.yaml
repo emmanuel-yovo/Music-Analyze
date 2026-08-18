@@ -6,7 +6,7 @@ services:
     plan: free
     envVars:
       - key: FRONTEND_URL
-        value: "https://music-analyzer-2.ai.studio,http://localhost:5173"
+        value: "http://localhost:3000,http://localhost:5173,https://music-analyzer-91623.web.app,https://music-analyzer-91623.firebaseapp.com"
       - key: MAX_FILE_SIZE_MB
         value: "50"
       - key: MAX_AUDIO_DURATION
