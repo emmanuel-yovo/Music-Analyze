@@ -30,7 +30,7 @@ def compute_key_for_chroma(chroma_mean):
     return correlations
 
 def detect_key(y_harmonic, sr):
-    chromagram = librosa.feature.chroma_cqt(y=y_harmonic, sr=sr)
+    chromagram = librosa.feature.chroma_stft(y=y_harmonic, sr=sr)
     chroma_mean = np.mean(chromagram, axis=1)
     
     correlations = compute_key_for_chroma(chroma_mean)
@@ -79,7 +79,7 @@ def detect_key_changes(y_harmonic, sr, duration, global_key_info):
     if duration < 30.0:
         return []
         
-    chromagram = librosa.feature.chroma_cqt(y=y_harmonic, sr=sr)
+    chromagram = librosa.feature.chroma_stft(y=y_harmonic, sr=sr)
     frames_per_sec = sr / 512 # approx hop length for CQT
     frames_per_window = int(window_sec * frames_per_sec)
     
@@ -95,7 +95,7 @@ def detect_key_changes_real(y_harmonic, sr, duration, global_key_info):
     if duration < 30.0:
         return []
         
-    chromagram = librosa.feature.chroma_cqt(y=y_harmonic, sr=sr)
+    chromagram = librosa.feature.chroma_stft(y=y_harmonic, sr=sr)
     
     num_windows = int(duration / window_sec)
     if num_windows < 2:

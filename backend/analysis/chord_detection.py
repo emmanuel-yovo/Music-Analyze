@@ -9,7 +9,7 @@ def detect_chords(y_harmonic, sr, beats, duration, key_info=None):
         return []
         
     # Calculate CQT Chroma
-    chromagram = librosa.feature.chroma_cqt(y=y_harmonic, sr=sr)
+    chromagram = librosa.feature.chroma_stft(y=y_harmonic, sr=sr)
     
     # Temporal smoothing (median filtering on frames)
     # Window size of 9 frames (~200ms depending on hop length)
