@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: music-analyzer-api
+    env: docker
+    rootDir: backend
+    plan: free
+    envVars:
+      - key: FRONTEND_URL
+        value: "https://music-analyzer-2.ai.studio,http://localhost:5173"
+      - key: MAX_FILE_SIZE_MB
+        value: "50"
+      - key: MAX_AUDIO_DURATION
+        value: "900"
+      - key: GEMINI_API_KEY
+        sync: false
