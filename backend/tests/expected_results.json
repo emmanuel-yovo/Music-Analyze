@@ -1,0 +1,18 @@
+{
+  "major_song.wav": {
+    "key": "E Major",
+    "tempo": 96
+  },
+  "minor_song.wav": {
+    "key": "A Minor",
+    "tempo": 120
+  },
+  "slow_song.wav": {
+    "key": "C Major",
+    "tempo": 65
+  },
+  "fast_song.wav": {
+    "key": "G Major",
+    "tempo": 170
+  }
+}

@@ -1,0 +1,98 @@
+import React, { useEffect, useRef } from 'react';
+import WaveSurfer from 'wavesurfer.js';
+import { cn } from "../../lib/utils";
+
+interface SectionData {
+  name: string;
+  start: number;
+  end: number;
+}
+
+interface SectionTimelineProps {
+  sections: SectionData[];
+  currentTime: number;
+  duration: number;
+  ws: WaveSurfer | null;
+  onSeek: (time: number) => void;
+}
+
+export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }: SectionTimelineProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    if (!ws || !containerRef.current || !contentRef.current) return;
+
+    const wrapper = ws.getWrapper();
+    
+    const syncScroll = () => {
+       if (containerRef.current) {
+        containerRef.current.scrollLeft = wrapper.scrollLeft;
+       }
+    };
+    
+    const syncWidth = () => {
+       if (contentRef.current) {
+        contentRef.current.style.width = `${wrapper.scrollWidth}px`;
+       }
+    };
+
+    wrapper.addEventListener('scroll', syncScroll);
+    ws.on('zoom', syncWidth);
+    ws.on('redraw', syncWidth);
+    
+    syncWidth();
+    syncScroll();
+
+    return () => {
+      wrapper.removeEventListener('scroll', syncScroll);
+      ws.un('zoom', syncWidth);
+      ws.un('redraw', syncWidth);
+    };
+  }, [ws]);
+
+  if (!duration || !sections || sections.length === 0) return null;
+
+  return (
+    <div className="w-full mt-4 mb-2">
+      <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Sections</div>
+      <div 
+        ref={containerRef} 
+        className="w-full overflow-hidden h-8 border-x border-border/50 rounded-sm"
+      >
+        <div ref={contentRef} className="relative h-full flex">
+          {sections.map((section, i) => {
+            const widthPercent = ((section.end - section.start) / duration) * 100;
+            const isActive = currentTime >= section.start && currentTime < section.end;
+            
+            // Generate a deterministic color based on the section name
+            const hue = (section.name.charCodeAt(section.name.length - 1) * 45) % 360;
+            
+            return (
+              <div
+                key={`${section.name}-${i}`}
+                onClick={() => onSeek(section.start)}
+                className={cn(
+                  "h-full border-r border-y first:border-l border-border/40 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center flex-shrink-0 select-none overflow-hidden hover:brightness-125"
+                )}
+                style={{ 
+                  width: `${widthPercent}%`,
+                  backgroundColor: isActive ? `hsla(${hue}, 70%, 50%, 0.3)` : `hsla(${hue}, 40%, 30%, 0.1)`,
+                  borderColor: isActive ? `hsla(${hue}, 70%, 60%, 0.8)` : `hsla(${hue}, 40%, 40%, 0.3)`
+                }}
+                title={`${section.name}\nDébut : ${section.start.toFixed(2)}s\nFin : ${section.end.toFixed(2)}s`}
+              >
+                <span className={cn(
+                  "font-bold truncate px-2 text-xs",
+                  isActive ? "text-white scale-105" : "text-text-muted"
+                )}>
+                  {section.name}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
