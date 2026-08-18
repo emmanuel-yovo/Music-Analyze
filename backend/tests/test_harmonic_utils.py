@@ -1,5 +1,5 @@
 import pytest
-from backend.analysis.harmonic_utils import get_scale, relative_minor, relative_major, get_diatonic_chords, is_diatonic
+from analysis.harmonic_utils import get_scale, relative_minor, relative_major, get_diatonic_chords, is_diatonic
 
 def test_get_scale():
     c_major = get_scale("C", "major")

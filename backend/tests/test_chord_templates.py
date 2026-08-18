@@ -1,5 +1,5 @@
 import pytest
-from backend.analysis.chord_templates import CHORD_TEMPLATES
+from analysis.chord_templates import CHORD_TEMPLATES
 
 def test_chord_templates_exist():
     assert "C" in CHORD_TEMPLATES

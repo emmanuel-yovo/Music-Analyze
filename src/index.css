@@ -27,6 +27,19 @@
     --background: #09090b;
     --foreground: #fafafa;
   }
+  
+  .light {
+    --color-background: #ffffff;
+    --color-surface: #f4f4f5;
+    --color-sidebar: #fafafa;
+    --color-card: #ffffff;
+    --color-border: #e4e4e7;
+    --color-text-main: #09090b;
+    --color-text-muted: #71717a;
+    
+    --background: #ffffff;
+    --foreground: #09090b;
+  }
 }
 
 body {

@@ -1,6 +1,6 @@
 import librosa
 from fastapi import HTTPException
-from backend.config import TARGET_SR, MAX_DURATION
+from config import TARGET_SR, MAX_DURATION
 
 def load_audio(file_path: str):
     """

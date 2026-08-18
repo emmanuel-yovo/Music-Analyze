@@ -5,6 +5,8 @@ import { mockAnalysis } from '../data/mockAnalysis';
 import { generateMockBeats } from '../utils/generateMockBeats';
 import { generateMockMeasures } from '../utils/generateMockMeasures';
 import { getErrorMessage } from '../utils/apiError';
+import { saveAnalysisToHistory } from '../api/db';
+import { auth } from '../firebase';
 
 export type AnalysisStatus = 'idle' | 'analyzing' | 'success' | 'error';
 
@@ -66,6 +68,11 @@ export function useAnalysis() {
       
       setResult(data);
       setStatus('success');
+      
+      // Save to Firestore if user is logged in
+      if (auth.currentUser) {
+        saveAnalysisToHistory(auth.currentUser.uid, file.name, data).catch(console.error);
+      }
     } catch (err: any) {
       if (err.name === 'AbortError') {
         setStatus('idle');

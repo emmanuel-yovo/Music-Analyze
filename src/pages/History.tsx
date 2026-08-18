@@ -1,16 +1,38 @@
+import { useEffect, useState } from "react";
 import { motion } from "motion/react";
-import { Calendar, Clock, Music, ArrowRight, Trash2 } from "lucide-react";
-import { cn } from "../lib/utils";
-
-// Mock data for demonstration purposes
-const MOCK_HISTORY = [
-  { id: 1, name: "Summer_Vibes_Master.wav", date: "Il y a 2 heures", duration: "3:45", key: "C Major", tempo: "120 BPM" },
-  { id: 2, name: "Vocals_Take_3.mp3", date: "Hier", duration: "1:20", key: "A Minor", tempo: "95 BPM" },
-  { id: 3, name: "Beat_Idea_04.wav", date: "15 Août 2026", duration: "2:15", key: "F# Minor", tempo: "140 BPM" },
-];
+import { Calendar, Clock, Music, ArrowRight, Trash2, Loader2 } from "lucide-react";
+import { getUserHistory, clearUserHistory, HistoryItem } from "../api/db";
+import { useAuth } from "../contexts/AuthContext";
 
 export function History() {
-  const hasHistory = MOCK_HISTORY.length > 0;
+  const { currentUser } = useAuth();
+  const [history, setHistory] = useState<HistoryItem[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function loadHistory() {
+      if (currentUser) {
+        setLoading(true);
+        const data = await getUserHistory(currentUser.uid);
+        setHistory(data);
+        setLoading(false);
+      }
+    }
+    loadHistory();
+  }, [currentUser]);
+
+  const handleClearHistory = async () => {
+    if (!currentUser) return;
+    const confirmed = window.confirm("Êtes-vous sûr de vouloir effacer tout votre historique ?");
+    if (confirmed) {
+      setLoading(true);
+      await clearUserHistory(currentUser.uid);
+      setHistory([]);
+      setLoading(false);
+    }
+  };
+
+  const hasHistory = history.length > 0;
 
   return (
     <motion.div
@@ -29,14 +51,22 @@ export function History() {
           </p>
         </div>
         {hasHistory && (
-          <button className="flex items-center gap-2 text-sm font-medium text-text-muted hover:text-red-400 transition-colors px-4 py-2 bg-surface border border-border rounded-lg">
+          <button 
+            onClick={handleClearHistory}
+            disabled={loading}
+            className="flex items-center gap-2 text-sm font-medium text-text-muted hover:text-red-400 transition-colors px-4 py-2 bg-surface border border-border rounded-lg disabled:opacity-50"
+          >
             <Trash2 size={16} />
             Tout effacer
           </button>
         )}
       </div>
 
-      {!hasHistory ? (
+      {loading ? (
+        <div className="flex justify-center p-12">
+          <Loader2 className="animate-spin text-primary" size={32} />
+        </div>
+      ) : !hasHistory ? (
         <div className="flex flex-col items-center justify-center p-12 bg-surface/50 border border-dashed border-border rounded-2xl text-center">
           <div className="w-16 h-16 bg-card border border-border rounded-full flex items-center justify-center text-text-muted mb-4">
             <Clock size={24} />
@@ -48,7 +78,7 @@ export function History() {
         </div>
       ) : (
         <div className="space-y-4">
-          {MOCK_HISTORY.map((item, index) => (
+          {history.map((item, index) => (
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}

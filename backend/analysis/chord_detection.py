@@ -1,8 +1,8 @@
 import librosa
 import numpy as np
 import scipy.signal
-from backend.analysis.chord_templates import CHORD_TEMPLATES
-from backend.analysis.harmonic_utils import is_diatonic
+from analysis.chord_templates import CHORD_TEMPLATES
+from analysis.harmonic_utils import is_diatonic
 
 def detect_chords(y_harmonic, sr, beats, duration, key_info=None):
     if len(beats) < 2:

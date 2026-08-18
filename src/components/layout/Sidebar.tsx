@@ -5,7 +5,9 @@ import {
   Info,
   Settings,
   Sun,
+  LogOut
 } from "lucide-react";
+import { useAuth } from "../../contexts/AuthContext";
 import { cn } from "../../lib/utils";
 import { ViewState } from "../../App";
 
@@ -17,6 +19,8 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isOpen, setIsOpen, activePath = "dashboard", onNavigate }: SidebarProps) {
+  const { signOut } = useAuth();
+  
   const mainNavItems: { id: ViewState, label: string, icon: any }[] = [
     { id: "dashboard", label: "Accueil", icon: Home },
     { id: "analysis", label: "Analyse", icon: AudioWaveform },
@@ -94,6 +98,14 @@ export function Sidebar({ isOpen, setIsOpen, activePath = "dashboard", onNavigat
           >
             <Info size={18} className={cn(activePath === 'about' && "text-white")} />
             À propos
+          </button>
+
+          <button 
+            onClick={signOut}
+            className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors w-full text-left text-red-400/80 hover:text-red-400 hover:bg-red-400/10 mt-2 border-t border-border/50 pt-3"
+          >
+            <LogOut size={18} />
+            Déconnexion
           </button>
         </div>
       </aside>

@@ -1,13 +1,13 @@
 import logging
 import time
 import gc
-from backend.analysis.audio_loader import load_audio
-from backend.analysis.key_detection import detect_key, detect_key_changes
-from backend.analysis.tempo_detection import detect_tempo
-from backend.analysis.measure_detection import build_measures, map_chords_to_measures
-from backend.analysis.chord_detection import detect_chords
-from backend.analysis.section_detection import detect_sections
-from backend.models.analysis_result import AnalysisResult, Measure, ChordSegment, Section, KeyChange, KeyCandidate
+from analysis.audio_loader import load_audio
+from analysis.key_detection import detect_key, detect_key_changes
+from analysis.tempo_detection import detect_tempo
+from analysis.measure_detection import build_measures, map_chords_to_measures
+from analysis.chord_detection import detect_chords
+from analysis.section_detection import detect_sections
+from models.analysis_result import AnalysisResult, Measure, ChordSegment, Section, KeyChange, KeyCandidate
 
 logger = logging.getLogger(__name__)
 

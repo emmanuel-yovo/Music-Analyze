@@ -12,10 +12,14 @@ import { History } from "./pages/History";
 import { Settings } from "./pages/Settings";
 import { useFileUpload } from "./hooks/useFileUpload";
 import { useAnalysis } from "./hooks/useAnalysis";
+import { useAuth } from "./contexts/AuthContext";
+import { LoginScreen } from "./components/auth/LoginScreen";
 
 export type ViewState = 'dashboard' | 'analysis' | 'history' | 'settings' | 'about' | 'theme';
 
 export default function App() {
+  const { currentUser } = useAuth();
+  
   const fileState = useFileUpload();
   const analysisState = useAnalysis();
   
@@ -30,6 +34,11 @@ export default function App() {
     fileState.resetUpload();
     analysisState.resetAnalysis();
   };
+
+  // Force login
+  if (!currentUser) {
+    return <LoginScreen />;
+  }
 
   return (
     <MainLayout 

@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "motion/react";
-import { Cpu, HardDrive, Volume2, Shield } from "lucide-react";
+import { Cpu, HardDrive, Volume2, Shield, User, LogOut, Loader2 } from "lucide-react";
 import { cn } from "../lib/utils";
+import { useAuth } from "../contexts/AuthContext";
+import { saveUserSettings, getUserSettings } from "../api/db";
 
 interface ToggleProps {
   label: string;
@@ -39,16 +41,47 @@ function Toggle({ label, description, checked, onChange }: ToggleProps) {
 }
 
 export function Settings() {
+  const { currentUser, signOut } = useAuth();
+  
   const [settings, setSettings] = useState({
     highPrecision: true,
     autoAnalyze: true,
     hardwareAcceleration: true,
     saveHistory: true,
   });
+  const [loading, setLoading] = useState(true);
 
-  const toggleSetting = (key: keyof typeof settings) => {
-    setSettings(prev => ({ ...prev, [key]: !prev[key] }));
+  useEffect(() => {
+    async function loadSettings() {
+      if (currentUser) {
+        setLoading(true);
+        const data = await getUserSettings(currentUser.uid);
+        if (data) {
+          setSettings(prev => ({ ...prev, ...data }));
+        }
+        setLoading(false);
+      }
+    }
+    loadSettings();
+  }, [currentUser]);
+
+  const toggleSetting = async (key: keyof typeof settings) => {
+    const newSettings = { ...settings, [key]: !settings[key] };
+    setSettings(newSettings);
+    
+    // Save to Firestore in background
+    if (currentUser) {
+      saveUserSettings(currentUser.uid, newSettings).catch(console.error);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="flex justify-center p-20">
+        <Loader2 className="animate-spin text-primary" size={32} />
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -67,6 +100,32 @@ export function Settings() {
       </div>
 
       <div className="grid gap-8">
+        <section className="bg-card border border-border rounded-2xl overflow-hidden">
+          <div className="flex items-center gap-3 px-6 py-5 border-b border-border bg-surface/30">
+            <User size={20} className="text-white" />
+            <h2 className="text-lg font-bold text-text-main">Compte Utilisateur</h2>
+          </div>
+          <div className="p-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <p className="text-sm font-semibold text-text-main mb-1">Connecté en tant que</p>
+                <p className="text-text-muted">{currentUser?.email || "Utilisateur Anonyme"}</p>
+                {currentUser?.displayName && (
+                  <p className="text-xs text-text-muted mt-1">{currentUser.displayName}</p>
+                )}
+              </div>
+              
+              <button 
+                onClick={signOut}
+                className="flex items-center justify-center gap-2 px-4 py-2.5 bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 rounded-xl font-medium transition-colors"
+              >
+                <LogOut size={16} />
+                Se déconnecter
+              </button>
+            </div>
+          </div>
+        </section>
+
         <section className="bg-card border border-border rounded-2xl overflow-hidden">
           <div className="flex items-center gap-3 px-6 py-5 border-b border-border bg-surface/30">
             <Cpu size={20} className="text-white" />

@@ -2,7 +2,7 @@ import os
 import uuid
 import time
 from fastapi import UploadFile, HTTPException
-from backend.config import MAX_FILE_SIZE, ALLOWED_EXTENSIONS, UPLOAD_DIR
+from config import MAX_FILE_SIZE, ALLOWED_EXTENSIONS, UPLOAD_DIR
 
 def validate_and_save_file(file: UploadFile) -> str:
     if not os.path.exists(UPLOAD_DIR):

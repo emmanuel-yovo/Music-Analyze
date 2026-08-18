@@ -1,6 +1,6 @@
 import numpy as np
 import librosa
-from backend.analysis.harmonic_utils import NOTES, get_scale, relative_minor, relative_major
+from analysis.harmonic_utils import NOTES, get_scale, relative_minor, relative_major
 
 # Krumhansl-Schmuckler key profiles
 MAJOR_PROFILE = np.array([6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88])

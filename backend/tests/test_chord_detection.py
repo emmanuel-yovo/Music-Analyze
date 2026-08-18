@@ -1,8 +1,8 @@
 import pytest
 import numpy as np
 import librosa
-from backend.analysis.chord_detection import detect_chords
-from backend.analysis.tempo_detection import detect_tempo
+from analysis.chord_detection import detect_chords
+from analysis.tempo_detection import detect_tempo
 
 def test_synchronization():
     sr = 22050

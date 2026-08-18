@@ -1,5 +1,5 @@
 import numpy as np
-from backend.analysis.harmonic_utils import NOTES
+from analysis.harmonic_utils import NOTES
 
 def build_chord_templates():
     """

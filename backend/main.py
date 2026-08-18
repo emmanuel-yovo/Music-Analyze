@@ -7,9 +7,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 import uvicorn
 import os
 
-from backend.utils.file_utils import validate_and_save_file, cleanup_file
-from backend.analysis.analyzer import analyze_audio
-from backend.models.analysis_result import AnalysisResult
+from utils.file_utils import validate_and_save_file, cleanup_file
+from analysis.analyzer import analyze_audio
+from models.analysis_result import AnalysisResult
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)

@@ -1,4 +1,4 @@
-from backend.models.analysis_result import Measure, ChordSegment
+from models.analysis_result import Measure, ChordSegment
 from typing import List, Dict
 
 def build_measures(beats, downbeats, time_signature="4/4", duration=0.0):

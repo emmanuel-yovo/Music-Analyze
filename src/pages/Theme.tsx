@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import { Palette, Sun, Moon, Monitor } from "lucide-react";
 import { cn } from "../lib/utils";
+import { useTheme, DisplayMode } from "../contexts/ThemeContext";
 
 const ACCENT_COLORS = [
   { id: 'white', name: 'Blanc Pur', value: '#ffffff' },
@@ -13,23 +13,10 @@ const ACCENT_COLORS = [
 ];
 
 export function Theme() {
-  const [activeAccent, setActiveAccent] = useState('#ffffff');
-  
-  // Dans une version plus complexe, on gèrerait aussi un vrai Light/Dark mode.
-  // Pour le moment, l'UI Dark est par défaut, on met l'accent sur les couleurs.
-
-  useEffect(() => {
-    // Read current custom accent if present (assuming we store it or just check DOM)
-    const root = document.documentElement;
-    const current = getComputedStyle(root).getPropertyValue('--color-accent').trim();
-    if (current) {
-      setActiveAccent(current);
-    }
-  }, []);
+  const { activeAccent, setActiveAccent, displayMode, setDisplayMode } = useTheme();
 
   const handleAccentChange = (color: string) => {
     setActiveAccent(color);
-    document.documentElement.style.setProperty('--color-accent', color);
   };
 
   return (
@@ -90,29 +77,42 @@ export function Theme() {
           </div>
         </section>
 
-        {/* Example of future settings: Light/Dark mode */}
-        <section className="bg-card border border-border rounded-2xl p-6 sm:p-8 opacity-60 pointer-events-none">
+        <section className="bg-card border border-border rounded-2xl p-6 sm:p-8">
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center gap-3">
               <Sun size={20} className="text-text-muted" />
               <h2 className="text-xl font-semibold text-text-main">Mode d'affichage</h2>
             </div>
-            <span className="text-xs bg-surface border border-border px-2 py-1 rounded-md text-text-muted">Prochainement</span>
           </div>
           
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="flex items-center gap-3 p-4 rounded-xl border border-border bg-surface">
-              <Sun size={18} className="text-text-muted" />
-              <span className="text-sm font-medium text-text-muted">Clair</span>
-            </div>
-            <div className="flex items-center gap-3 p-4 rounded-xl border border-accent bg-accent/5">
-              <Moon size={18} className="text-accent" />
-              <span className="text-sm font-medium text-text-main">Sombre</span>
-            </div>
-            <div className="flex items-center gap-3 p-4 rounded-xl border border-border bg-surface">
-              <Monitor size={18} className="text-text-muted" />
-              <span className="text-sm font-medium text-text-muted">Système</span>
-            </div>
+            <button 
+              onClick={() => setDisplayMode('light')}
+              className={cn("flex items-center justify-center gap-3 p-4 rounded-xl border transition-all duration-200", 
+                displayMode === 'light' ? "border-accent bg-accent/5" : "border-border bg-surface hover:border-text-muted/30"
+              )}
+            >
+              <Sun size={18} className={displayMode === 'light' ? "text-accent" : "text-text-muted"} />
+              <span className={cn("text-sm font-medium", displayMode === 'light' ? "text-text-main" : "text-text-muted")}>Clair</span>
+            </button>
+            <button 
+              onClick={() => setDisplayMode('dark')}
+              className={cn("flex items-center justify-center gap-3 p-4 rounded-xl border transition-all duration-200", 
+                displayMode === 'dark' ? "border-accent bg-accent/5" : "border-border bg-surface hover:border-text-muted/30"
+              )}
+            >
+              <Moon size={18} className={displayMode === 'dark' ? "text-accent" : "text-text-muted"} />
+              <span className={cn("text-sm font-medium", displayMode === 'dark' ? "text-text-main" : "text-text-muted")}>Sombre</span>
+            </button>
+            <button 
+              onClick={() => setDisplayMode('system')}
+              className={cn("flex items-center justify-center gap-3 p-4 rounded-xl border transition-all duration-200", 
+                displayMode === 'system' ? "border-accent bg-accent/5" : "border-border bg-surface hover:border-text-muted/30"
+              )}
+            >
+              <Monitor size={18} className={displayMode === 'system' ? "text-accent" : "text-text-muted"} />
+              <span className={cn("text-sm font-medium", displayMode === 'system' ? "text-text-main" : "text-text-muted")}>Système</span>
+            </button>
           </div>
         </section>
       </div>
