@@ -140,6 +140,21 @@ export async function clearUserHistory(userId: string) {
 }
 
 /**
+ * Deletes a single history document for a specific user.
+ */
+export async function deleteHistoryItem(userId: string, itemId: string) {
+  if (!userId || !itemId) return;
+  
+  try {
+    const docRef = doc(db, 'users', userId, 'history', itemId);
+    await deleteDoc(docRef);
+  } catch (error) {
+    console.error("Error deleting history item: ", error);
+    throw error;
+  }
+}
+
+/**
  * Saves user settings (including theme and analysis preferences)
  */
 export async function saveUserSettings(userId: string, settings: any) {

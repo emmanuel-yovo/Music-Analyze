@@ -13,6 +13,8 @@ interface PlayerControlsProps {
   speed: number;
   isLooping: boolean;
   onPlayPause: () => void;
+  onSkipBack?: () => void;
+  onSkipForward?: () => void;
   onVolumeChange: (volume: number) => void;
   onToggleMute: () => void;
   onSpeedChange: (speed: number) => void;
@@ -28,6 +30,8 @@ export function PlayerControls({
   speed,
   isLooping,
   onPlayPause,
+  onSkipBack,
+  onSkipForward,
   onVolumeChange,
   onToggleMute,
   onSpeedChange,
@@ -37,7 +41,11 @@ export function PlayerControls({
     <div className="h-20 border-t border-border bg-background flex items-center justify-between px-4 md:px-6 shrink-0 relative z-50">
       <div className="flex items-center gap-4 md:gap-6 w-auto md:w-1/3 shrink-0">
         <div className="flex items-center gap-2 md:gap-4">
-          <button className="text-text-muted hover:text-text-main transition-colors hidden sm:block">
+          <button 
+            onClick={onSkipBack}
+            className="text-text-muted hover:text-text-main transition-colors hidden sm:block active:scale-95"
+            aria-label="-5 secondes"
+          >
             <SkipBack size={20} fill="currentColor" />
           </button>
           <button 
@@ -47,7 +55,11 @@ export function PlayerControls({
           >
             {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" className="ml-1" />}
           </button>
-          <button className="text-text-muted hover:text-text-main transition-colors hidden sm:block">
+          <button 
+            onClick={onSkipForward}
+            className="text-text-muted hover:text-text-main transition-colors hidden sm:block active:scale-95"
+            aria-label="+5 secondes"
+          >
             <SkipForward size={20} fill="currentColor" />
           </button>
         </div>

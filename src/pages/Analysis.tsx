@@ -6,6 +6,7 @@ import { PlayerControls } from "../components/player/PlayerControls";
 import { FileState } from "../hooks/useFileUpload";
 import { ResultsHeader } from "../components/analysis/ResultsHeader";
 import { AnalysisSummary } from "../components/analysis/AnalysisSummary";
+import { TimelineFilters, TimelineLayerState } from "../components/analysis/TimelineFilters";
 import { BeatTimeline } from "../components/analysis/BeatTimeline";
 import { MeasureTimeline } from "../components/analysis/MeasureTimeline";
 import { ChordTimeline } from "../components/chords/ChordTimeline";
@@ -37,6 +38,13 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
   const [isLooping, setIsLooping] = useState(false);
   const [zoom, setZoom] = useState(0);
 
+  const [visibleLayers, setVisibleLayers] = useState<TimelineLayerState>({
+    sections: true,
+    measures: true,
+    beats: true,
+    chords: true,
+  });
+
   const currentDuration = duration > 0 ? duration : analysisData?.duration || 0;
   const beats = useMemo(() => analysisData?.beats || [], [analysisData]);
   const measures = useMemo(() => analysisData?.measures || [], [analysisData]);
@@ -56,8 +64,50 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
   }, [ws]);
 
   const handleSeek = useCallback((time: number) => {
-    if (ws) ws.setTime(time);
-  }, [ws]);
+    if (ws) ws.setTime(Math.max(0, Math.min(time, duration)));
+  }, [ws, duration]);
+
+  const handleSkipBack = useCallback(() => {
+    if (ws) handleSeek(ws.getCurrentTime() - 5);
+  }, [ws, handleSeek]);
+
+  const handleSkipForward = useCallback(() => {
+    if (ws) handleSeek(ws.getCurrentTime() + 5);
+  }, [ws, handleSeek]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Ignore if user is typing in an input
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+      switch (e.code) {
+        case 'Space':
+          e.preventDefault();
+          togglePlayPause();
+          break;
+        case 'ArrowLeft':
+          e.preventDefault();
+          handleSkipBack();
+          break;
+        case 'ArrowRight':
+          e.preventDefault();
+          handleSkipForward();
+          break;
+        case 'KeyM':
+          e.preventDefault();
+          toggleMute();
+          break;
+        case 'Digit1':
+        case 'Numpad1':
+          e.preventDefault();
+          handleSpeedChange(1);
+          break;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [togglePlayPause, handleSkipBack, handleSkipForward, toggleMute, handleSpeedChange]);
 
   const handleVolumeChange = useCallback((newVolume: number) => {
     setVolume(newVolume);
@@ -118,8 +168,11 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
 
         <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col mb-4">
           <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-surface/50">
-            <h3 className="text-sm font-bold text-text-main">Visualisation Structurelle & Harmonique</h3>
-            <WaveformZoom zoom={zoom} onZoomChange={handleZoomChange} />
+            <h3 className="text-sm font-bold text-text-main hidden sm:block">Visualisation Structurelle & Harmonique</h3>
+            <div className="flex items-center justify-end gap-4 w-full sm:w-auto">
+              <TimelineFilters visibleLayers={visibleLayers} setVisibleLayers={setVisibleLayers} />
+              <WaveformZoom zoom={zoom} onZoomChange={handleZoomChange} />
+            </div>
           </div>
           
           <div className="p-4 sm:p-6 pb-6 relative group">
@@ -137,33 +190,41 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
               onFinish={handleFinish}
             />
             
-            <SectionTimeline 
-              sections={sections}
-              currentTime={currentTime}
-              duration={duration || currentDuration}
-              ws={ws}
-              onSeek={handleSeek}
-            />
-            <MeasureTimeline 
-              measures={measures}
-              currentTime={currentTime}
-              duration={duration || currentDuration}
-              ws={ws}
-            />
-            <BeatTimeline 
-              beats={beats}
-              downbeats={analysisData?.downbeats || []}
-              currentTime={currentTime}
-              duration={duration || currentDuration}
-              ws={ws}
-            />
-            <ChordTimeline
-              chords={chords}
-              currentTime={currentTime}
-              duration={duration || currentDuration}
-              ws={ws}
-              onSeek={handleSeek}
-            />
+            {visibleLayers.sections && (
+              <SectionTimeline 
+                sections={sections}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+                onSeek={handleSeek}
+              />
+            )}
+            {visibleLayers.measures && (
+              <MeasureTimeline 
+                measures={measures}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+              />
+            )}
+            {visibleLayers.beats && (
+              <BeatTimeline 
+                beats={beats}
+                downbeats={analysisData?.downbeats || []}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+              />
+            )}
+            {visibleLayers.chords && (
+              <ChordTimeline
+                chords={chords}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+                onSeek={handleSeek}
+              />
+            )}
           </div>
         </div>
         
@@ -181,6 +242,8 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
           speed={speed}
           isLooping={isLooping}
           onPlayPause={togglePlayPause}
+          onSkipBack={handleSkipBack}
+          onSkipForward={handleSkipForward}
           onVolumeChange={handleVolumeChange}
           onToggleMute={toggleMute}
           onSpeedChange={handleSpeedChange}
