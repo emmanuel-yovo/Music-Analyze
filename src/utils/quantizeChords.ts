@@ -1,68 +1,99 @@
 import { ChordData } from './getActiveChord';
 
 /**
- * Quantize chord boundaries to the nearest beat positions.
- * - Snaps each chord's start/end to the closest beat
- * - Removes very short chords (passing notes < 0.5 beat)
- * - Merges consecutive identical chords
- * - Fills gaps to ensure a continuous timeline
+ * Quantize chord boundaries using musical rules:
+ * 1. Harmonic rhythm is bound to the beat grid (chords change exactly on beats).
+ * 2. Determines the dominant harmony for each beat.
+ * 3. Smooths out isolated 1-beat passing chords (anomalies).
+ * 4. Merges consecutive identical chords into solid blocks.
  */
 export function quantizeChordsToBeats(chords: ChordData[], beats: number[]): ChordData[] {
-  if (!beats || beats.length === 0 || !chords || chords.length === 0) {
+  if (!beats || beats.length < 2 || !chords || chords.length === 0) {
     return chords;
   }
 
-  function findNearestBeat(time: number): number {
-    let closest = beats[0];
-    let minDiff = Math.abs(time - closest);
-    
-    for (let i = 1; i < beats.length; i++) {
-      const diff = Math.abs(time - beats[i]);
-      if (diff < minDiff) {
-        minDiff = diff;
-        closest = beats[i];
-      }
-      if (beats[i] > time + minDiff) break;
+  // 1. Assign a single chord to each beat interval based on dominant duration
+  const beatChords: string[] = [];
+
+  for (let i = 0; i < beats.length - 1; i++) {
+    const beatStart = beats[i];
+    const beatEnd = beats[i + 1];
+
+    // Find all chords that overlap with this beat
+    const overlapping = chords.filter(c => c.start < beatEnd && c.end > beatStart);
+
+    if (overlapping.length === 0) {
+      beatChords.push("N.C."); // No chord detected
+      continue;
     }
-    return closest;
-  }
 
-  // 1. Snap start and end to the nearest beats
-  const snappedChords = chords.map(chord => ({
-    ...chord,
-    start: findNearestBeat(chord.start),
-    end: findNearestBeat(chord.end),
-  }));
-
-  // 2. Filter out chords that are too short (start == end after snapping)
-  const validChords = snappedChords.filter(c => c.end > c.start);
-
-  if (validChords.length === 0) return chords;
-
-  // 3. Merge identical consecutive chords and fill gaps
-  const merged: ChordData[] = [{ ...validChords[0] }]; // Clone to avoid mutating original
-
-  for (let i = 1; i < validChords.length; i++) {
-    const current = { ...validChords[i] };
-    const last = merged[merged.length - 1];
-
-    if (current.chord === last.chord) {
-      // Merge identical adjacent chords
-      last.end = Math.max(last.end, current.end);
-    } else {
-      // Manage gaps and overlaps
-      if (current.start > last.end) {
-        // Fill gap by extending the previous chord
-        last.end = current.start;
-      } else if (current.start < last.end) {
-        // Resolve overlap (current chord yields to the last chord)
-        current.start = last.end;
-        if (current.start >= current.end) continue; // Skip if totally eclipsed
-      }
+    // Calculate duration of each overlapping chord within this beat
+    const chordDurations = new Map<string, number>();
+    for (const c of overlapping) {
+      const overlapStart = Math.max(c.start, beatStart);
+      const overlapEnd = Math.min(c.end, beatEnd);
+      const overlapDuration = overlapEnd - overlapStart;
       
-      merged.push(current);
+      const current = chordDurations.get(c.chord) || 0;
+      chordDurations.set(c.chord, current + overlapDuration);
+    }
+
+    // Find the chord with the maximum duration in this beat
+    let dominantChord = "N.C.";
+    let maxDuration = -1;
+    for (const [chordName, dur] of chordDurations.entries()) {
+      if (dur > maxDuration) {
+        maxDuration = dur;
+        dominantChord = chordName;
+      }
+    }
+
+    beatChords.push(dominantChord);
+  }
+
+  if (beatChords.length === 0) return chords;
+
+  // 2. Musical smoothing:
+  // In popular music, chords rarely change for just 1 beat and revert back,
+  // those are usually melody passing notes confusing the detector.
+  // We apply a filter: if a beat is surrounded by the same chord, it gets absorbed.
+  const smoothedChords = [...beatChords];
+  for (let i = 1; i < smoothedChords.length - 1; i++) {
+    if (smoothedChords[i-1] === smoothedChords[i+1] && smoothedChords[i] !== smoothedChords[i-1]) {
+      smoothedChords[i] = smoothedChords[i-1];
     }
   }
 
-  return merged;
+  // 3. Group consecutive identical chords into solid blocks
+  const result: ChordData[] = [];
+  let currentStartBeat = 0;
+  let currentChord = smoothedChords[0];
+
+  for (let i = 1; i < smoothedChords.length; i++) {
+    if (smoothedChords[i] !== currentChord) {
+      if (currentChord !== "N.C.") {
+        result.push({
+          chord: currentChord,
+          start: beats[currentStartBeat],
+          end: beats[i],
+        });
+      }
+      currentStartBeat = i;
+      currentChord = smoothedChords[i];
+    }
+  }
+
+  // Push the final block
+  if (currentChord !== "N.C.") {
+    result.push({
+      chord: currentChord,
+      start: beats[currentStartBeat],
+      end: beats[beats.length - 1], // End of the last beat
+    });
+  }
+
+  // 4. (Optional fallback) If the song continues after the last detected beat, 
+  // we could extend the last chord, but sticking strictly to the beat grid is safer.
+
+  return result;
 }
