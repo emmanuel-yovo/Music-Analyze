@@ -36,7 +36,7 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
   const [isMuted, setIsMuted] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [isLooping, setIsLooping] = useState(false);
-  const [zoom, setZoom] = useState(0);
+  const [zoom, setZoom] = useState(50);
 
   const [visibleLayers, setVisibleLayers] = useState<TimelineLayerState>({
     sections: true,
@@ -57,7 +57,8 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
     
     waveSurferInstance.setVolume(isMuted ? 0 : volume);
     waveSurferInstance.setPlaybackRate(speed);
-  }, [isMuted, volume, speed]);
+    waveSurferInstance.zoom(zoom);
+  }, [isMuted, volume, speed, zoom]);
 
   const togglePlayPause = useCallback(() => {
     if (ws) ws.playPause();
@@ -130,11 +131,7 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
   const handleZoomChange = useCallback((newZoom: number) => {
     setZoom(newZoom);
     if (ws) {
-      if (newZoom === 0) {
-        ws.zoom(1);
-      } else {
-        ws.zoom(newZoom);
-      }
+      ws.zoom(newZoom);
     }
   }, [ws]);
 
