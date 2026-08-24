@@ -75,6 +75,24 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
     if (ws) handleSeek(ws.getCurrentTime() + 5);
   }, [ws, handleSeek]);
 
+
+
+  const handleVolumeChange = useCallback((newVolume: number) => {
+    setVolume(newVolume);
+    if (ws) ws.setVolume(isMuted ? 0 : newVolume);
+  }, [ws, isMuted]);
+
+  const toggleMute = useCallback(() => {
+    const newMuted = !isMuted;
+    setIsMuted(newMuted);
+    if (ws) ws.setVolume(newMuted ? 0 : volume);
+  }, [ws, isMuted, volume]);
+
+  const handleSpeedChange = useCallback((newSpeed: number) => {
+    setSpeed(newSpeed);
+    if (ws) ws.setPlaybackRate(newSpeed);
+  }, [ws]);
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       // Ignore if user is typing in an input
@@ -108,22 +126,6 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [togglePlayPause, handleSkipBack, handleSkipForward, toggleMute, handleSpeedChange]);
-
-  const handleVolumeChange = useCallback((newVolume: number) => {
-    setVolume(newVolume);
-    if (ws) ws.setVolume(isMuted ? 0 : newVolume);
-  }, [ws, isMuted]);
-
-  const toggleMute = useCallback(() => {
-    const newMuted = !isMuted;
-    setIsMuted(newMuted);
-    if (ws) ws.setVolume(newMuted ? 0 : volume);
-  }, [ws, isMuted, volume]);
-
-  const handleSpeedChange = useCallback((newSpeed: number) => {
-    setSpeed(newSpeed);
-    if (ws) ws.setPlaybackRate(newSpeed);
-  }, [ws]);
 
   const handleZoomChange = useCallback((newZoom: number) => {
     setZoom(newZoom);
