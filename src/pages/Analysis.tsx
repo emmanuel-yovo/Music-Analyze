@@ -1,6 +1,5 @@
 import { useState, useCallback, useMemo } from "react";
 import WaveSurfer from "wavesurfer.js";
-import { Activity, Disc3 } from "lucide-react";
 import { Waveform } from "../components/waveform/Waveform";
 import { WaveformZoom } from "../components/waveform/WaveformZoom";
 import { PlayerControls } from "../components/player/PlayerControls";
@@ -10,7 +9,6 @@ import { KeyCard } from "../components/analysis/KeyCard";
 import { ScaleCard } from "../components/analysis/ScaleCard";
 import { TempoCard } from "../components/analysis/TempoCard";
 import { DurationCard } from "../components/analysis/DurationCard";
-import { StatsCard } from "../components/analysis/StatsCard";
 import { BeatTimeline } from "../components/analysis/BeatTimeline";
 import { MeasureTimeline } from "../components/analysis/MeasureTimeline";
 import { ChordTimeline } from "../components/chords/ChordTimeline";
@@ -123,20 +121,7 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
           <DurationCard duration={currentDuration} />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
-          <StatsCard 
-            title="Beats" 
-            value={beats.length} 
-            icon={<Activity size={24} />} 
-            colorClass="cyan" 
-          />
-          <StatsCard 
-            title="Mesures" 
-            value={measures.length} 
-            icon={<Disc3 size={24} />} 
-            colorClass="pink" 
-          />
-        </div>
+
 
         <div className="bg-card border border-border rounded-xl shadow-sm overflow-hidden flex flex-col mb-4">
           <div className="px-6 py-4 border-b border-border flex justify-between items-center bg-surface/50">

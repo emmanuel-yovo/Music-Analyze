@@ -69,7 +69,7 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek }: Cho
         ref={containerRef} 
         className="w-full overflow-hidden h-10 border-x border-border/50 rounded-sm"
       >
-        <div ref={contentRef} className="relative h-full flex">
+        <div ref={contentRef} className="relative h-full">
           {chords.map((chord, i) => (
             <ChordBlock
               key={`${chord.chord}-${chord.start}-${i}`}

@@ -124,12 +124,12 @@ export function UploadZone({ selectedFile, onFileSelect, onReset, onAnalyze }: U
         <Music size={48} strokeWidth={1.5} className={isDragging ? "text-accent" : ""} />
       </div>
       
-      <div className="space-y-3">
-        <h2 className="text-2xl font-semibold text-text-main">
-          Analysez votre morceau
+      <div className="space-y-2">
+        <h2 className="text-xl font-medium text-text-main">
+          Glissez-déposez votre fichier ici
         </h2>
-        <p className="text-text-muted text-base max-w-sm mx-auto">
-          Déposez votre fichier audio ici<br/>ou cliquez pour le sélectionner
+        <p className="text-text-muted text-sm max-w-sm mx-auto">
+          ou cliquez pour parcourir vos fichiers
         </p>
       </div>
 

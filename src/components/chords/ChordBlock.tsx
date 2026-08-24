@@ -24,11 +24,12 @@ export const ChordBlock: React.FC<ChordBlockProps> = ({ chord, start, end, durat
     <div 
       onClick={() => onClick(start)}
       className={cn(
-        "h-full border-r border-y first:border-l cursor-pointer transition-all duration-200 flex flex-col items-center justify-center flex-shrink-0 relative group select-none",
+        "h-full border-r border-y first:border-l cursor-pointer transition-all duration-200 flex flex-col items-center justify-center flex-shrink-0 relative group select-none absolute top-0 overflow-hidden",
         isActive ? theme.active : theme.base,
         isActive ? "z-10" : "z-0 hover:brightness-125"
       )}
       style={{ 
+        left: `${(start / duration) * 100}%`,
         width: `${widthPercent}%`,
         opacity: isActive ? 1 : opacity 
       }}

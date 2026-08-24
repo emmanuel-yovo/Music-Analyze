@@ -60,7 +60,7 @@ export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }:
         ref={containerRef} 
         className="w-full overflow-hidden h-8 border-x border-border/50 rounded-sm"
       >
-        <div ref={contentRef} className="relative h-full flex">
+        <div ref={contentRef} className="relative h-full">
           {sections.map((section, i) => {
             const widthPercent = ((section.end - section.start) / duration) * 100;
             const isActive = currentTime >= section.start && currentTime < section.end;
@@ -73,9 +73,10 @@ export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }:
                 key={`${section.name}-${i}`}
                 onClick={() => onSeek(section.start)}
                 className={cn(
-                  "h-full border-r border-y first:border-l border-border/40 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center flex-shrink-0 select-none overflow-hidden hover:brightness-125"
+                  "h-full border-r border-y first:border-l border-border/40 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center select-none overflow-hidden absolute top-0 hover:brightness-125"
                 )}
                 style={{ 
+                  left: `${(section.start / duration) * 100}%`,
                   width: `${widthPercent}%`,
                   backgroundColor: isActive ? `hsla(${hue}, 70%, 50%, 0.3)` : `hsla(${hue}, 40%, 30%, 0.1)`,
                   borderColor: isActive ? `hsla(${hue}, 70%, 60%, 0.8)` : `hsla(${hue}, 40%, 40%, 0.3)`

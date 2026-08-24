@@ -70,7 +70,7 @@ export function MeasureTimeline({ measures, currentTime, duration, ws }: Measure
         ref={containerRef} 
         className="w-full overflow-hidden h-8 mt-1 border border-border/50 rounded-sm"
       >
-        <div ref={contentRef} className="relative h-full flex">
+        <div ref={contentRef} className="relative h-full">
           {measures.map((measure) => {
           const isActive = currentTime >= measure.start && currentTime < measure.end;
           const widthPercent = ((measure.end - measure.start) / duration) * 100;
@@ -79,10 +79,13 @@ export function MeasureTimeline({ measures, currentTime, duration, ws }: Measure
             <div
               key={`M${measure.number}-${measure.start}`}
               className={cn(
-                "h-full border-r border-border/40 transition-colors flex items-center justify-center flex-shrink-0 select-none",
+                "h-full border-r border-border/40 transition-colors flex items-center justify-center select-none overflow-hidden absolute top-0",
                 isActive ? "bg-pink-400/20" : "bg-transparent hover:bg-white/5"
               )}
-              style={{ width: `${widthPercent}%` }}
+              style={{ 
+                left: `${(measure.start / duration) * 100}%`,
+                width: `${widthPercent}%` 
+              }}
               onClick={() => ws?.setTime(measure.start)}
             >
               <span className={cn(
