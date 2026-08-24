@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 import WaveSurfer from "wavesurfer.js";
 import { Waveform } from "../components/waveform/Waveform";
 import { WaveformZoom } from "../components/waveform/WaveformZoom";
