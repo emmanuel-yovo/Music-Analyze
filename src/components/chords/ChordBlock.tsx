@@ -41,11 +41,6 @@ export const ChordBlock: React.FC<ChordBlockProps> = ({ chord, start, end, durat
       )}>
         {chord}
       </span>
-      {widthPercent > 2 && confidence < 0.8 && (
-        <span className="text-[8px] opacity-70 truncate font-medium mt-0.5 hidden sm:block">
-          {confidencePercent}%
-        </span>
-      )}
     </div>
   );
 }

@@ -5,16 +5,14 @@ import { WaveformZoom } from "../components/waveform/WaveformZoom";
 import { PlayerControls } from "../components/player/PlayerControls";
 import { FileState } from "../hooks/useFileUpload";
 import { ResultsHeader } from "../components/analysis/ResultsHeader";
-import { KeyCard } from "../components/analysis/KeyCard";
-import { ScaleCard } from "../components/analysis/ScaleCard";
-import { TempoCard } from "../components/analysis/TempoCard";
-import { DurationCard } from "../components/analysis/DurationCard";
+import { AnalysisSummary } from "../components/analysis/AnalysisSummary";
 import { BeatTimeline } from "../components/analysis/BeatTimeline";
 import { MeasureTimeline } from "../components/analysis/MeasureTimeline";
 import { ChordTimeline } from "../components/chords/ChordTimeline";
 import { SectionTimeline } from "../components/analysis/SectionTimeline";
 import { ChordLegend } from "../components/chords/ChordLegend";
 import { DemoBadge } from "../components/common/DemoBadge";
+import { GlobalCursor } from "../components/analysis/GlobalCursor";
 
 interface AnalysisProps {
   fileState: {
@@ -114,12 +112,7 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
           onNewFile={onBack}
         />
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
-          <KeyCard data={analysisData} />
-          <ScaleCard data={analysisData} />
-          <TempoCard data={analysisData} />
-          <DurationCard duration={currentDuration} />
-        </div>
+        <AnalysisSummary data={analysisData} duration={currentDuration} />
 
 
 
@@ -129,7 +122,12 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
             <WaveformZoom zoom={zoom} onZoomChange={handleZoomChange} />
           </div>
           
-          <div className="p-4 sm:p-6 pb-6 relative">
+          <div className="p-4 sm:p-6 pb-6 relative group">
+            <GlobalCursor 
+              currentTime={currentTime} 
+              duration={duration || currentDuration} 
+              ws={ws} 
+            />
             <Waveform 
               audioUrl={audioUrl}
               onReady={handleReady}

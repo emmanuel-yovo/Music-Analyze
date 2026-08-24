@@ -67,7 +67,8 @@ export async function getUserHistory(userId: string): Promise<HistoryItem[]> {
     const historyRef = collection(db, 'users', userId, 'history');
     const q = query(historyRef, orderBy('timestamp', 'desc'));
     
-    const querySnapshot = await getDocs(q);
+    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 5000));
+    const querySnapshot = await Promise.race([getDocs(q), timeoutPromise]) as any;
     const history: HistoryItem[] = [];
     
     querySnapshot.forEach((doc) => {
@@ -161,7 +162,8 @@ export async function getUserSettings(userId: string) {
   
   try {
     const settingsRef = doc(db, 'users', userId, 'preferences', 'settings');
-    const docSnap = await getDoc(settingsRef);
+    const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 5000));
+    const docSnap = await Promise.race([getDoc(settingsRef), timeoutPromise]) as any;
     
     if (docSnap.exists()) {
       return docSnap.data();

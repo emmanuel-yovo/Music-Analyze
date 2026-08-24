@@ -68,12 +68,17 @@ export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }:
             // Generate a deterministic color based on the section name
             const hue = (section.name.charCodeAt(section.name.length - 1) * 45) % 360;
             
+            // Shorten name if it's a generic "Section X"
+            const shortName = section.name.startsWith('Section ') 
+              ? section.name.replace('Section ', '') 
+              : section.name.charAt(0).toUpperCase();
+
             return (
               <div
                 key={`${section.name}-${i}`}
                 onClick={() => onSeek(section.start)}
                 className={cn(
-                  "h-full border-r border-y first:border-l border-border/40 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center select-none overflow-hidden absolute top-0 hover:brightness-125"
+                  "@container h-full border-r border-y first:border-l border-border/40 cursor-pointer transition-all duration-200 flex flex-col items-center justify-center select-none overflow-hidden absolute top-0 hover:brightness-125"
                 )}
                 style={{ 
                   left: `${(section.start / duration) * 100}%`,
@@ -84,10 +89,11 @@ export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }:
                 title={`${section.name}\nDébut : ${section.start.toFixed(2)}s\nFin : ${section.end.toFixed(2)}s`}
               >
                 <span className={cn(
-                  "font-bold truncate px-2 text-xs",
+                  "font-bold px-1 sm:px-2 text-xs truncate w-full text-center",
                   isActive ? "text-white scale-105" : "text-text-muted"
                 )}>
-                  {section.name}
+                  <span className="hidden @[60px]:inline">{section.name}</span>
+                  <span className="inline @[60px]:hidden">[{shortName}]</span>
                 </span>
               </div>
             );

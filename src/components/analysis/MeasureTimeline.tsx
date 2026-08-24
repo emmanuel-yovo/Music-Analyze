@@ -75,28 +75,33 @@ export function MeasureTimeline({ measures, currentTime, duration, ws }: Measure
           const isActive = currentTime >= measure.start && currentTime < measure.end;
           const widthPercent = ((measure.end - measure.start) / duration) * 100;
           
-          return (
-            <div
-              key={`M${measure.number}-${measure.start}`}
-              className={cn(
-                "h-full border-r border-border/40 transition-colors flex items-center justify-center select-none overflow-hidden absolute top-0",
-                isActive ? "bg-pink-400/20" : "bg-transparent hover:bg-white/5"
-              )}
-              style={{ 
-                left: `${(measure.start / duration) * 100}%`,
-                width: `${widthPercent}%` 
-              }}
-              onClick={() => ws?.setTime(measure.start)}
-            >
-              <span className={cn(
-                "text-[10px] font-bold transition-colors",
-                isActive ? "text-pink-400 scale-110" : "text-text-muted"
-              )}>
-                {measure.number}
-              </span>
-            </div>
-          );
-        })}
+            return (
+              <div
+                key={`M${measure.number}-${measure.start}`}
+                className={cn(
+                  "@container h-full border-r border-border/40 transition-colors flex items-center justify-center select-none absolute top-0",
+                  isActive ? "bg-pink-400/20" : "bg-transparent hover:bg-white/5",
+                  // if it's not a multiple of 4 (or 1), we might overflow, but we'll use a wrapper for the text
+                  "overflow-visible" 
+                )}
+                style={{ 
+                  left: `${(measure.start / duration) * 100}%`,
+                  width: `${widthPercent}%` 
+                }}
+                onClick={() => ws?.setTime(measure.start)}
+                title={`Mesure ${measure.number}\nDébut : ${measure.start.toFixed(2)}s`}
+              >
+                <span className={cn(
+                  "text-[10px] font-bold transition-colors",
+                  isActive ? "text-pink-400 scale-110 z-10" : "text-text-muted",
+                  // Always show measure 1, or multiples of 4 if block is too small
+                  (measure.number === 1 || measure.number % 4 === 1) ? "block" : "hidden @[24px]:block"
+                )}>
+                  {measure.number}
+                </span>
+              </div>
+            );
+          })}
         </div>
       </div>
     </div>
