@@ -42,9 +42,14 @@ export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }:
     ws.on('audioprocess', syncScroll);
     ws.on('zoom', syncWidth);
     ws.on('redraw', syncWidth);
+    ws.on('ready', syncWidth);
+    
+    const resizeObserver = new ResizeObserver(() => { syncWidth(); syncScroll(); });
+    resizeObserver.observe(wrapper);
     
     syncWidth();
     syncScroll();
+    const timer = setTimeout(() => { syncWidth(); syncScroll(); }, 300);
 
     return () => {
       wrapper.removeEventListener('scroll', syncScroll);
@@ -52,6 +57,9 @@ export function SectionTimeline({ sections, currentTime, duration, ws, onSeek }:
       ws.un('audioprocess', syncScroll);
       ws.un('zoom', syncWidth);
       ws.un('redraw', syncWidth);
+      ws.un('ready', syncWidth);
+      resizeObserver.disconnect();
+      clearTimeout(timer);
     };
   }, [ws]);
 

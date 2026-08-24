@@ -31,27 +31,43 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo
   useEffect(() => {
     if (!ws || !containerRef.current || !contentRef.current) return;
     const wrapper = ws.getWrapper();
+    const container = containerRef.current;
+    const content = contentRef.current;
     
     const syncScroll = () => { 
-      if (containerRef.current) {
-        containerRef.current.scrollLeft = wrapper.scrollLeft; 
+      if (container) {
+        container.scrollLeft = wrapper.scrollLeft; 
       }
     };
     
     const syncWidth = () => { 
-      if (contentRef.current) {
-        contentRef.current.style.width = `${wrapper.scrollWidth}px`; 
+      if (content && wrapper.scrollWidth > 0) {
+        content.style.width = `${wrapper.scrollWidth}px`; 
       }
     };
 
+    // Listen to ALL relevant events
     wrapper.addEventListener('scroll', syncScroll);
     ws.on('scroll', syncScroll);
     ws.on('audioprocess', syncScroll);
     ws.on('zoom', syncWidth);
     ws.on('redraw', syncWidth);
+    ws.on('ready', syncWidth);
     
+    // Use ResizeObserver on wrapper to catch any size changes
+    const resizeObserver = new ResizeObserver(() => {
+      syncWidth();
+      syncScroll();
+    });
+    resizeObserver.observe(wrapper);
+    
+    // Initial sync + delayed retry to catch late renders
     syncWidth();
     syncScroll();
+    const timer = setTimeout(() => {
+      syncWidth();
+      syncScroll();
+    }, 300);
 
     return () => {
       wrapper.removeEventListener('scroll', syncScroll);
@@ -59,6 +75,9 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo
       ws.un('audioprocess', syncScroll);
       ws.un('zoom', syncWidth);
       ws.un('redraw', syncWidth);
+      ws.un('ready', syncWidth);
+      resizeObserver.disconnect();
+      clearTimeout(timer);
     };
   }, [ws]);
 
@@ -89,7 +108,7 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo
         className="w-full overflow-hidden rounded-lg"
         style={{ height: '80px' }}
       >
-        <div ref={contentRef} className="relative h-full">
+        <div ref={contentRef} className="relative h-full" style={{ minWidth: '100%' }}>
           {quantizedChords.map((chord, i) => (
             <ChordBlock
               key={`${chord.chord}-${chord.start}-${i}`}
