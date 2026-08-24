@@ -2,8 +2,10 @@ import { ChordData } from './getActiveChord';
 
 /**
  * Quantize chord boundaries to the nearest beat positions.
- * This snaps each chord's start/end to the closest beat,
- * so chords align perfectly with the beat/measure grid.
+ * - Snaps each chord's start/end to the closest beat
+ * - Removes very short chords (passing notes < 0.5 beat)
+ * - Merges consecutive identical chords
+ * - Fills gaps to ensure a continuous timeline
  */
 export function quantizeChordsToBeats(chords: ChordData[], beats: number[]): ChordData[] {
   if (!beats || beats.length === 0 || !chords || chords.length === 0) {
@@ -20,30 +22,47 @@ export function quantizeChordsToBeats(chords: ChordData[], beats: number[]): Cho
         minDiff = diff;
         closest = beats[i];
       }
-      // beats are sorted, so if we're moving away we can stop
       if (beats[i] > time + minDiff) break;
     }
     return closest;
   }
 
-  function countBeatsInRange(start: number, end: number): number {
-    let count = 0;
-    for (const beat of beats) {
-      if (beat >= start && beat < end) count++;
+  // 1. Snap start and end to the nearest beats
+  const snappedChords = chords.map(chord => ({
+    ...chord,
+    start: findNearestBeat(chord.start),
+    end: findNearestBeat(chord.end),
+  }));
+
+  // 2. Filter out chords that are too short (start == end after snapping)
+  const validChords = snappedChords.filter(c => c.end > c.start);
+
+  if (validChords.length === 0) return chords;
+
+  // 3. Merge identical consecutive chords and fill gaps
+  const merged: ChordData[] = [{ ...validChords[0] }]; // Clone to avoid mutating original
+
+  for (let i = 1; i < validChords.length; i++) {
+    const current = { ...validChords[i] };
+    const last = merged[merged.length - 1];
+
+    if (current.chord === last.chord) {
+      // Merge identical adjacent chords
+      last.end = Math.max(last.end, current.end);
+    } else {
+      // Manage gaps and overlaps
+      if (current.start > last.end) {
+        // Fill gap by extending the previous chord
+        last.end = current.start;
+      } else if (current.start < last.end) {
+        // Resolve overlap (current chord yields to the last chord)
+        current.start = last.end;
+        if (current.start >= current.end) continue; // Skip if totally eclipsed
+      }
+      
+      merged.push(current);
     }
-    return Math.max(count, 1);
   }
 
-  return chords.map(chord => {
-    const snappedStart = findNearestBeat(chord.start);
-    const snappedEnd = findNearestBeat(chord.end);
-    const beatCount = countBeatsInRange(snappedStart, snappedEnd);
-    
-    return {
-      ...chord,
-      start: snappedStart,
-      end: snappedEnd > snappedStart ? snappedEnd : chord.end,
-      _beatCount: beatCount,
-    };
-  });
+  return merged;
 }
