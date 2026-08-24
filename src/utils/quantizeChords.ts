@@ -1,108 +1,70 @@
 import { ChordData } from './getActiveChord';
 
 /**
- * Quantize chord boundaries using strict musical rules (Moises / BandLab style):
- * 1. Uses downbeats to segment the song into measures.
- * 2. Enforces harmonic rhythm on half-measures (or full measures).
- * 3. Smooths out passing notes completely.
- * 4. Merges consecutive identical chords into solid blocks.
+ * Smooths raw chord data to remove noise and passing chords,
+ * while preserving the exact original timing of the valid chords.
+ * This ensures chords stay perfectly synchronized with the music (no grid snapping offset).
  */
 export function quantizeChordsToBeats(chords: ChordData[], beats: number[], downbeats?: number[]): ChordData[] {
-  if (!beats || beats.length < 2 || !chords || chords.length === 0) {
-    return chords;
+  if (!chords || chords.length === 0) return chords;
+
+  // 1. First pass: Merge identical consecutive chords
+  let merged: ChordData[] = [{ ...chords[0] }];
+  
+  for (let i = 1; i < chords.length; i++) {
+    const current = { ...chords[i] };
+    const last = merged[merged.length - 1];
+
+    if (current.chord === last.chord) {
+      last.end = Math.max(last.end, current.end);
+    } else {
+      merged.push(current);
+    }
   }
 
-  const result: ChordData[] = [];
+  // 2. Second pass: Remove short "noise" chords (e.g. < 0.4 seconds)
+  // by absorbing them into the previous or next chord.
+  const minDuration = 0.4; // seconds
+  const smoothed: ChordData[] = [];
 
-  // Helper to find the dominant chord in a time range
-  const getDominantChord = (start: number, end: number): string => {
-    const overlapping = chords.filter(c => c.start < end && c.end > start);
-    if (overlapping.length === 0) return "N.C.";
+  for (let i = 0; i < merged.length; i++) {
+    const current = merged[i];
+    const duration = current.end - current.start;
 
-    const chordDurations = new Map<string, number>();
-    for (const c of overlapping) {
-      const overlapStart = Math.max(c.start, start);
-      const overlapEnd = Math.min(c.end, end);
-      const current = chordDurations.get(c.chord) || 0;
-      chordDurations.set(c.chord, current + (overlapEnd - overlapStart));
+    if (duration < minDuration && i > 0 && i < merged.length - 1) {
+      // It's a short transient chord in the middle. Absorb it.
+      // We extend the PREVIOUS chord to cover this short chord's time.
+      const last = smoothed[smoothed.length - 1];
+      if (last) {
+        last.end = current.end;
+      }
+    } else {
+      smoothed.push({ ...current });
     }
+  }
 
-    let maxDur = -1;
-    let dominant = "N.C.";
-    for (const [chord, dur] of chordDurations.entries()) {
-      if (dur > maxDur) {
-        maxDur = dur;
-        dominant = chord;
+  // 3. Third pass: Clean up any gaps that might have formed (though our logic above shouldn't create gaps)
+  // and do one final merge in case removing a middle chord made two identical chords adjacent
+  const finalResult: ChordData[] = [smoothed[0]];
+  
+  for (let i = 1; i < smoothed.length; i++) {
+    const current = smoothed[i];
+    const last = finalResult[finalResult.length - 1];
+
+    if (current.chord === last.chord) {
+      last.end = Math.max(last.end, current.end);
+    } else {
+      // Ensure no gaps
+      if (current.start > last.end) {
+        last.end = current.start;
+      } else if (current.start < last.end) {
+        current.start = last.end;
+      }
+      if (current.start < current.end) {
+        finalResult.push(current);
       }
     }
-    return dominant;
-  };
-
-  // Build a timeline of chords forced onto the musical grid
-  const gridChords: { chord: string, start: number, end: number }[] = [];
-
-  // If we have downbeats, we use them to build measure-based slots (like Moises)
-  if (downbeats && downbeats.length > 1) {
-    for (let i = 0; i < downbeats.length - 1; i++) {
-      const measureStart = downbeats[i];
-      const measureEnd = downbeats[i + 1];
-      
-      // Find beats inside this measure
-      const measureBeats = beats.filter(b => b >= measureStart && b < measureEnd);
-      
-      if (measureBeats.length >= 4) {
-        // Typical 4/4 or 6/8: split measure in half for harmonic rhythm
-        const midPoint = measureBeats[Math.floor(measureBeats.length / 2)];
-        
-        const firstHalf = getDominantChord(measureStart, midPoint);
-        const secondHalf = getDominantChord(midPoint, measureEnd);
-        
-        gridChords.push({ chord: firstHalf, start: measureStart, end: midPoint });
-        gridChords.push({ chord: secondHalf, start: midPoint, end: measureEnd });
-      } else {
-        // Short measure (e.g. 3/4 or less): one chord per measure
-        const measureChord = getDominantChord(measureStart, measureEnd);
-        gridChords.push({ chord: measureChord, start: measureStart, end: measureEnd });
-      }
-    }
-  } else {
-    // Fallback if no downbeats: use 2-beat slots for stability
-    for (let i = 0; i < beats.length - 1; i += 2) {
-      const slotStart = beats[i];
-      const slotEnd = beats[i + 2] || beats[beats.length - 1]; // Take 2 beats, or the last one available
-      const slotChord = getDominantChord(slotStart, slotEnd);
-      gridChords.push({ chord: slotChord, start: slotStart, end: slotEnd });
-    }
   }
 
-  if (gridChords.length === 0) return chords;
-
-  // Merge consecutive identical chords into unified blocks
-  let currentStart = gridChords[0].start;
-  let currentChord = gridChords[0].chord;
-
-  for (let i = 1; i < gridChords.length; i++) {
-    if (gridChords[i].chord !== currentChord) {
-      if (currentChord !== "N.C.") {
-        result.push({
-          chord: currentChord,
-          start: currentStart,
-          end: gridChords[i].start,
-        });
-      }
-      currentStart = gridChords[i].start;
-      currentChord = gridChords[i].chord;
-    }
-  }
-
-  // Push the final block
-  if (currentChord !== "N.C.") {
-    result.push({
-      chord: currentChord,
-      start: currentStart,
-      end: gridChords[gridChords.length - 1].end,
-    });
-  }
-
-  return result;
+  return finalResult;
 }
