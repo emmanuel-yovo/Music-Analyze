@@ -5,7 +5,7 @@
 import { useState } from "react";
 import { MainLayout } from "./components/layout/MainLayout";
 import { Dashboard } from "./pages/Dashboard";
-import { Analysis } from "./pages/Analysis";
+import { Analysis, PlayerState } from "./pages/Analysis";
 import { About } from "./pages/About";
 import { Theme } from "./pages/Theme";
 import { History } from "./pages/History";
@@ -24,6 +24,7 @@ export default function App() {
   const analysisState = useAnalysis();
   
   const [view, setView] = useState<ViewState>('dashboard');
+  const [playerState, setPlayerState] = useState<PlayerState | null>(null);
 
   const handleAnalysisComplete = () => {
     setView('analysis');
@@ -51,6 +52,7 @@ export default function App() {
       fileName={fileState.selectedFile?.name}
       currentView={view}
       onNavigate={setView}
+      playerState={view === 'analysis' ? playerState : null}
     >
       {view === 'dashboard' && (
         <Dashboard 
@@ -64,6 +66,7 @@ export default function App() {
           fileState={fileState}
           analysisData={analysisState.result}
           onBack={handleBackToDashboard}
+          onPlayerState={setPlayerState}
         />
       )}
       {view === 'history' && <History onSelectHistory={handleHistorySelect} />}

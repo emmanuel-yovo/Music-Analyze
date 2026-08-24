@@ -2,7 +2,6 @@ import { useState, useCallback, useMemo, useEffect } from "react";
 import WaveSurfer from "wavesurfer.js";
 import { Waveform } from "../components/waveform/Waveform";
 import { WaveformZoom } from "../components/waveform/WaveformZoom";
-import { PlayerControls } from "../components/player/PlayerControls";
 import { FileState } from "../hooks/useFileUpload";
 import { ResultsHeader } from "../components/analysis/ResultsHeader";
 import { AnalysisSummary } from "../components/analysis/AnalysisSummary";
@@ -15,6 +14,23 @@ import { ChordLegend } from "../components/chords/ChordLegend";
 import { DemoBadge } from "../components/common/DemoBadge";
 import { GlobalCursor } from "../components/analysis/GlobalCursor";
 
+export interface PlayerState {
+  isPlaying: boolean;
+  currentTime: number;
+  duration: number;
+  volume: number;
+  isMuted: boolean;
+  speed: number;
+  isLooping: boolean;
+  onPlayPause: () => void;
+  onSkipBack: () => void;
+  onSkipForward: () => void;
+  onVolumeChange: (v: number) => void;
+  onToggleMute: () => void;
+  onSpeedChange: (s: number) => void;
+  onToggleLoop: () => void;
+}
+
 interface AnalysisProps {
   fileState: {
     selectedFile: FileState | File | null;
@@ -22,9 +38,10 @@ interface AnalysisProps {
   };
   analysisData: any;
   onBack: () => void;
+  onPlayerState?: (state: PlayerState | null) => void;
 }
 
-export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
+export function Analysis({ fileState, analysisData, onBack, onPlayerState }: AnalysisProps) {
   const { selectedFile, audioUrl } = fileState;
   
   const [ws, setWs] = useState<WaveSurfer | null>(null);
@@ -143,6 +160,33 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
     }
   }, [isLooping, ws]);
 
+  // Report player state to parent for global player bar
+  useEffect(() => {
+    if (onPlayerState) {
+      onPlayerState({
+        isPlaying,
+        currentTime,
+        duration,
+        volume,
+        isMuted,
+        speed,
+        isLooping,
+        onPlayPause: togglePlayPause,
+        onSkipBack: handleSkipBack,
+        onSkipForward: handleSkipForward,
+        onVolumeChange: handleVolumeChange,
+        onToggleMute: toggleMute,
+        onSpeedChange: handleSpeedChange,
+        onToggleLoop: () => setIsLooping(prev => !prev),
+      });
+    }
+    return () => {
+      if (onPlayerState) onPlayerState(null);
+    };
+  }, [isPlaying, currentTime, duration, volume, isMuted, speed, isLooping,
+      togglePlayPause, handleSkipBack, handleSkipForward, handleVolumeChange,
+      toggleMute, handleSpeedChange, onPlayerState]);
+
   if (!selectedFile || !analysisData) {
     return null;
   }
@@ -238,25 +282,6 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
           </div>
         </div>
         
-      </div>
-
-      <div className="absolute bottom-0 left-0 right-0 z-20 shadow-[0_-10px_40px_-10px_rgba(0,0,0,0.5)]">
-        <PlayerControls 
-          isPlaying={isPlaying}
-          currentTime={currentTime}
-          duration={duration}
-          volume={volume}
-          isMuted={isMuted}
-          speed={speed}
-          isLooping={isLooping}
-          onPlayPause={togglePlayPause}
-          onSkipBack={handleSkipBack}
-          onSkipForward={handleSkipForward}
-          onVolumeChange={handleVolumeChange}
-          onToggleMute={toggleMute}
-          onSpeedChange={handleSpeedChange}
-          onToggleLoop={() => setIsLooping(!isLooping)}
-        />
       </div>
     </div>
   );
