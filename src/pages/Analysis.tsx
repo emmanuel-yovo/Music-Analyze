@@ -257,6 +257,7 @@ export function Analysis({ fileState, analysisData, onBack, onPlayerState }: Ana
                 onSeek={handleSeek}
                 tempo={analysisData?.tempo}
                 beats={beats}
+                downbeats={analysisData?.downbeats || []}
               />
             )}
             {visibleLayers.sections && (

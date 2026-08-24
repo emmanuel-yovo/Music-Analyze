@@ -1,85 +1,97 @@
 import { ChordData } from './getActiveChord';
 
 /**
- * Quantize chord boundaries using musical rules:
- * 1. Harmonic rhythm is bound to the beat grid (chords change exactly on beats).
- * 2. Determines the dominant harmony for each beat.
- * 3. Smooths out isolated 1-beat passing chords (anomalies).
+ * Quantize chord boundaries using strict musical rules (Moises / BandLab style):
+ * 1. Uses downbeats to segment the song into measures.
+ * 2. Enforces harmonic rhythm on half-measures (or full measures).
+ * 3. Smooths out passing notes completely.
  * 4. Merges consecutive identical chords into solid blocks.
  */
-export function quantizeChordsToBeats(chords: ChordData[], beats: number[]): ChordData[] {
+export function quantizeChordsToBeats(chords: ChordData[], beats: number[], downbeats?: number[]): ChordData[] {
   if (!beats || beats.length < 2 || !chords || chords.length === 0) {
     return chords;
   }
 
-  // 1. Assign a single chord to each beat interval based on dominant duration
-  const beatChords: string[] = [];
+  const result: ChordData[] = [];
 
-  for (let i = 0; i < beats.length - 1; i++) {
-    const beatStart = beats[i];
-    const beatEnd = beats[i + 1];
+  // Helper to find the dominant chord in a time range
+  const getDominantChord = (start: number, end: number): string => {
+    const overlapping = chords.filter(c => c.start < end && c.end > start);
+    if (overlapping.length === 0) return "N.C.";
 
-    // Find all chords that overlap with this beat
-    const overlapping = chords.filter(c => c.start < beatEnd && c.end > beatStart);
-
-    if (overlapping.length === 0) {
-      beatChords.push("N.C."); // No chord detected
-      continue;
-    }
-
-    // Calculate duration of each overlapping chord within this beat
     const chordDurations = new Map<string, number>();
     for (const c of overlapping) {
-      const overlapStart = Math.max(c.start, beatStart);
-      const overlapEnd = Math.min(c.end, beatEnd);
-      const overlapDuration = overlapEnd - overlapStart;
-      
+      const overlapStart = Math.max(c.start, start);
+      const overlapEnd = Math.min(c.end, end);
       const current = chordDurations.get(c.chord) || 0;
-      chordDurations.set(c.chord, current + overlapDuration);
+      chordDurations.set(c.chord, current + (overlapEnd - overlapStart));
     }
 
-    // Find the chord with the maximum duration in this beat
-    let dominantChord = "N.C.";
-    let maxDuration = -1;
-    for (const [chordName, dur] of chordDurations.entries()) {
-      if (dur > maxDuration) {
-        maxDuration = dur;
-        dominantChord = chordName;
+    let maxDur = -1;
+    let dominant = "N.C.";
+    for (const [chord, dur] of chordDurations.entries()) {
+      if (dur > maxDur) {
+        maxDur = dur;
+        dominant = chord;
       }
     }
+    return dominant;
+  };
 
-    beatChords.push(dominantChord);
-  }
+  // Build a timeline of chords forced onto the musical grid
+  const gridChords: { chord: string, start: number, end: number }[] = [];
 
-  if (beatChords.length === 0) return chords;
-
-  // 2. Musical smoothing:
-  // In popular music, chords rarely change for just 1 beat and revert back,
-  // those are usually melody passing notes confusing the detector.
-  // We apply a filter: if a beat is surrounded by the same chord, it gets absorbed.
-  const smoothedChords = [...beatChords];
-  for (let i = 1; i < smoothedChords.length - 1; i++) {
-    if (smoothedChords[i-1] === smoothedChords[i+1] && smoothedChords[i] !== smoothedChords[i-1]) {
-      smoothedChords[i] = smoothedChords[i-1];
+  // If we have downbeats, we use them to build measure-based slots (like Moises)
+  if (downbeats && downbeats.length > 1) {
+    for (let i = 0; i < downbeats.length - 1; i++) {
+      const measureStart = downbeats[i];
+      const measureEnd = downbeats[i + 1];
+      
+      // Find beats inside this measure
+      const measureBeats = beats.filter(b => b >= measureStart && b < measureEnd);
+      
+      if (measureBeats.length >= 4) {
+        // Typical 4/4 or 6/8: split measure in half for harmonic rhythm
+        const midPoint = measureBeats[Math.floor(measureBeats.length / 2)];
+        
+        const firstHalf = getDominantChord(measureStart, midPoint);
+        const secondHalf = getDominantChord(midPoint, measureEnd);
+        
+        gridChords.push({ chord: firstHalf, start: measureStart, end: midPoint });
+        gridChords.push({ chord: secondHalf, start: midPoint, end: measureEnd });
+      } else {
+        // Short measure (e.g. 3/4 or less): one chord per measure
+        const measureChord = getDominantChord(measureStart, measureEnd);
+        gridChords.push({ chord: measureChord, start: measureStart, end: measureEnd });
+      }
+    }
+  } else {
+    // Fallback if no downbeats: use 2-beat slots for stability
+    for (let i = 0; i < beats.length - 1; i += 2) {
+      const slotStart = beats[i];
+      const slotEnd = beats[i + 2] || beats[beats.length - 1]; // Take 2 beats, or the last one available
+      const slotChord = getDominantChord(slotStart, slotEnd);
+      gridChords.push({ chord: slotChord, start: slotStart, end: slotEnd });
     }
   }
 
-  // 3. Group consecutive identical chords into solid blocks
-  const result: ChordData[] = [];
-  let currentStartBeat = 0;
-  let currentChord = smoothedChords[0];
+  if (gridChords.length === 0) return chords;
 
-  for (let i = 1; i < smoothedChords.length; i++) {
-    if (smoothedChords[i] !== currentChord) {
+  // Merge consecutive identical chords into unified blocks
+  let currentStart = gridChords[0].start;
+  let currentChord = gridChords[0].chord;
+
+  for (let i = 1; i < gridChords.length; i++) {
+    if (gridChords[i].chord !== currentChord) {
       if (currentChord !== "N.C.") {
         result.push({
           chord: currentChord,
-          start: beats[currentStartBeat],
-          end: beats[i],
+          start: currentStart,
+          end: gridChords[i].start,
         });
       }
-      currentStartBeat = i;
-      currentChord = smoothedChords[i];
+      currentStart = gridChords[i].start;
+      currentChord = gridChords[i].chord;
     }
   }
 
@@ -87,13 +99,10 @@ export function quantizeChordsToBeats(chords: ChordData[], beats: number[]): Cho
   if (currentChord !== "N.C.") {
     result.push({
       chord: currentChord,
-      start: beats[currentStartBeat],
-      end: beats[beats.length - 1], // End of the last beat
+      start: currentStart,
+      end: gridChords[gridChords.length - 1].end,
     });
   }
-
-  // 4. (Optional fallback) If the song continues after the last detected beat, 
-  // we could extend the last chord, but sticking strictly to the beat grid is safer.
 
   return result;
 }

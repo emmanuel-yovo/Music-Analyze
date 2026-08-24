@@ -13,19 +13,20 @@ interface ChordTimelineProps {
   onSeek: (time: number) => void;
   tempo?: number;
   beats?: number[];
+  downbeats?: number[];
 }
 
-export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo, beats }: ChordTimelineProps) {
+export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo, beats, downbeats }: ChordTimelineProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   
   // Quantize chords to beat grid when beats are available
   const quantizedChords = useMemo(() => {
     if (beats && beats.length > 0) {
-      return quantizeChordsToBeats(chords, beats);
+      return quantizeChordsToBeats(chords, beats, downbeats);
     }
     return chords;
-  }, [chords, beats]);
+  }, [chords, beats, downbeats]);
 
   const activeChord = getActiveChord(quantizedChords, currentTime);
 
