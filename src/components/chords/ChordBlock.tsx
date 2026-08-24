@@ -61,15 +61,6 @@ export const ChordBlock: React.FC<ChordBlockProps> = ({ chord, start, end, durat
       >
         {chord}
       </span>
-      <span 
-        className="truncate px-1 leading-tight mt-0.5"
-        style={{ 
-          color: 'rgba(255,255,255,0.75)', 
-          fontSize: 'clamp(8px, 0.8vw, 11px)'
-        }}
-      >
-        {durationLabel}
-      </span>
     </div>
   );
 }
