@@ -71,7 +71,10 @@ export function useAnalysis() {
       
       // Save to Firestore if user is logged in
       if (auth.currentUser) {
-        saveAnalysisToHistory(auth.currentUser.uid, file.name, data).catch(console.error);
+        saveAnalysisToHistory(auth.currentUser.uid, file.name, data).catch(err => {
+          console.error("Firebase save error:", err);
+          alert("Erreur lors de la sauvegarde dans l'historique : " + err.message);
+        });
       }
     } catch (err: any) {
       if (err.name === 'AbortError') {
