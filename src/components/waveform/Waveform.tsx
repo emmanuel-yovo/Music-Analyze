@@ -88,7 +88,7 @@ export function Waveform({ audioUrl, onReady, onTimeUpdate, onPlay, onPause, onF
     <div className="w-full flex flex-col gap-2 relative">
       {error && <ErrorMessage message={error} onClose={() => setError(null)} />}
       
-      <div className="bg-card border border-border rounded-xl px-4 py-6 shadow-sm overflow-hidden relative min-h-[180px]">
+      <div className="bg-card border border-border rounded-xl py-6 shadow-sm overflow-hidden relative min-h-[180px]">
         {!isReady && !error && (
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-card/80 backdrop-blur-sm">
             <Loader2 className="w-6 h-6 animate-spin text-accent mb-2" />
