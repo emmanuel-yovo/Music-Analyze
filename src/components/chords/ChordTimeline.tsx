@@ -1,7 +1,8 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useMemo } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import { ChordBlock } from './ChordBlock';
 import { getActiveChord, ChordData } from '../../utils/getActiveChord';
+import { quantizeChordsToBeats } from '../../utils/quantizeChords';
 
 interface ChordTimelineProps {
   chords: ChordData[];
@@ -10,13 +11,22 @@ interface ChordTimelineProps {
   ws: WaveSurfer | null;
   onSeek: (time: number) => void;
   tempo?: number;
+  beats?: number[];
 }
 
-export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo }: ChordTimelineProps) {
+export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo, beats }: ChordTimelineProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   
-  const activeChord = getActiveChord(chords, currentTime);
+  // Quantize chords to beat grid when beats are available
+  const quantizedChords = useMemo(() => {
+    if (beats && beats.length > 0) {
+      return quantizeChordsToBeats(chords, beats);
+    }
+    return chords;
+  }, [chords, beats]);
+
+  const activeChord = getActiveChord(quantizedChords, currentTime);
 
   useEffect(() => {
     if (!ws || !containerRef.current || !contentRef.current) return;
@@ -54,7 +64,7 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo
 
   if (!duration) return null;
 
-  if (chords.length === 0) {
+  if (quantizedChords.length === 0) {
     return (
       <div className="w-full mt-3">
         <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
@@ -80,7 +90,7 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo
         style={{ height: '80px' }}
       >
         <div ref={contentRef} className="relative h-full">
-          {chords.map((chord, i) => (
+          {quantizedChords.map((chord, i) => (
             <ChordBlock
               key={`${chord.chord}-${chord.start}-${i}`}
               chord={chord.chord}

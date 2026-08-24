@@ -212,6 +212,7 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
                 ws={ws}
                 onSeek={handleSeek}
                 tempo={analysisData?.tempo}
+                beats={beats}
               />
             )}
             {visibleLayers.sections && (
