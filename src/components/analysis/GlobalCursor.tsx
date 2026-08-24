@@ -29,6 +29,8 @@ export function GlobalCursor({ currentTime, duration, ws }: GlobalCursorProps) {
     };
 
     wrapper.addEventListener('scroll', syncScroll);
+    ws.on('scroll', syncScroll);
+    ws.on('audioprocess', syncScroll);
     ws.on('zoom', syncWidth);
     ws.on('redraw', syncWidth);
     
@@ -37,6 +39,8 @@ export function GlobalCursor({ currentTime, duration, ws }: GlobalCursorProps) {
 
     return () => {
       wrapper.removeEventListener('scroll', syncScroll);
+      ws.un('scroll', syncScroll);
+      ws.un('audioprocess', syncScroll);
       ws.un('zoom', syncWidth);
       ws.un('redraw', syncWidth);
     };
