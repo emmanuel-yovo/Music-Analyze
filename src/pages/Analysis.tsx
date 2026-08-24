@@ -180,6 +180,15 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
               duration={duration || currentDuration} 
               ws={ws} 
             />
+            {visibleLayers.chords && (
+              <ChordTimeline
+                chords={chords}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+                onSeek={handleSeek}
+              />
+            )}
             {audioUrl ? (
               <Waveform 
                 audioUrl={audioUrl}
@@ -220,15 +229,6 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
                 currentTime={currentTime}
                 duration={duration || currentDuration}
                 ws={ws}
-              />
-            )}
-            {visibleLayers.chords && (
-              <ChordTimeline
-                chords={chords}
-                currentTime={currentTime}
-                duration={duration || currentDuration}
-                ws={ws}
-                onSeek={handleSeek}
               />
             )}
           </div>
