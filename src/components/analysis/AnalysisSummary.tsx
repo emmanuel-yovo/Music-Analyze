@@ -11,7 +11,7 @@ export function AnalysisSummary({ data, duration }: AnalysisSummaryProps) {
 
   const keyName = data.key || 'Inconnue';
   const scale = data.scale || '';
-  const tempo = data.bpm ? Math.round(data.bpm) : '--';
+  const tempo = data.tempo ? Math.round(data.tempo) : '--';
   const timeSignature = data.time_signature || '4/4';
   
   const numChords = data.chords?.length || 0;
