@@ -8,6 +8,30 @@ export function getChordType(chordName: string): string {
   return 'majeur';
 }
 
+// Solid vibrant colors matching the reference DAW UI
+export function getChordColor(chordName: string): { bg: string; activeBg: string; text: string } {
+  const type = getChordType(chordName);
+  switch (type) {
+    case 'majeur':
+      return { bg: '#e85d4a', activeBg: '#ff6b57', text: '#ffffff' }; // coral red
+    case 'm':
+      return { bg: '#2ecc71', activeBg: '#3ddf80', text: '#ffffff' }; // green
+    case '7':
+      return { bg: '#e67e22', activeBg: '#f39c12', text: '#ffffff' }; // orange
+    case 'm7':
+      return { bg: '#9b59b6', activeBg: '#b06ec7', text: '#ffffff' }; // purple
+    case 'maj7':
+      return { bg: '#e84393', activeBg: '#fd5fae', text: '#ffffff' }; // pink
+    case 'sus':
+      return { bg: '#3498db', activeBg: '#5dade2', text: '#ffffff' }; // blue
+    case 'dim':
+      return { bg: '#c0392b', activeBg: '#e74c3c', text: '#ffffff' }; // dark red
+    default:
+      return { bg: '#636e72', activeBg: '#747f83', text: '#ffffff' }; // grey
+  }
+}
+
+// Legacy Tailwind-based themes (kept for ChordLegend compatibility)
 export function getChordTheme(chordName: string) {
   const type = getChordType(chordName);
   switch(type) {

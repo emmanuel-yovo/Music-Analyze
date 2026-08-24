@@ -180,15 +180,6 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
               duration={duration || currentDuration} 
               ws={ws} 
             />
-            {visibleLayers.chords && (
-              <ChordTimeline
-                chords={chords}
-                currentTime={currentTime}
-                duration={duration || currentDuration}
-                ws={ws}
-                onSeek={handleSeek}
-              />
-            )}
             {audioUrl ? (
               <Waveform 
                 audioUrl={audioUrl}
@@ -205,6 +196,24 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
               </div>
             )}
             
+            {visibleLayers.measures && (
+              <MeasureTimeline 
+                measures={measures}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+              />
+            )}
+            {visibleLayers.chords && (
+              <ChordTimeline
+                chords={chords}
+                currentTime={currentTime}
+                duration={duration || currentDuration}
+                ws={ws}
+                onSeek={handleSeek}
+                tempo={analysisData?.tempo}
+              />
+            )}
             {visibleLayers.sections && (
               <SectionTimeline 
                 sections={sections}
@@ -212,14 +221,6 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
                 duration={duration || currentDuration}
                 ws={ws}
                 onSeek={handleSeek}
-              />
-            )}
-            {visibleLayers.measures && (
-              <MeasureTimeline 
-                measures={measures}
-                currentTime={currentTime}
-                duration={duration || currentDuration}
-                ws={ws}
               />
             )}
             {visibleLayers.beats && (
@@ -231,10 +232,10 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
                 ws={ws}
               />
             )}
+            
+            <ChordLegend />
           </div>
         </div>
-        
-        <ChordLegend />
         
       </div>
 

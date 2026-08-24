@@ -9,9 +9,10 @@ interface ChordTimelineProps {
   duration: number;
   ws: WaveSurfer | null;
   onSeek: (time: number) => void;
+  tempo?: number;
 }
 
-export function ChordTimeline({ chords, currentTime, duration, ws, onSeek }: ChordTimelineProps) {
+export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo }: ChordTimelineProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   
@@ -33,14 +34,12 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek }: Cho
       }
     };
 
-    // Lier les évènements de WaveSurfer au conteneur local
     wrapper.addEventListener('scroll', syncScroll);
     ws.on('scroll', syncScroll);
     ws.on('audioprocess', syncScroll);
     ws.on('zoom', syncWidth);
     ws.on('redraw', syncWidth);
     
-    // Initialisation
     syncWidth();
     syncScroll();
 
@@ -57,9 +56,12 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek }: Cho
 
   if (chords.length === 0) {
     return (
-      <div className="w-full mt-2">
-        <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Accords</div>
-        <div className="w-full h-10 border border-dashed border-border/50 rounded-sm flex items-center justify-center text-sm text-text-muted bg-surface/30">
+      <div className="w-full mt-3">
+        <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+          Accords
+          <span className="text-[9px] font-normal text-text-muted/60">ⓘ</span>
+        </div>
+        <div className="w-full h-20 border border-dashed border-border/50 rounded-lg flex items-center justify-center text-sm text-text-muted bg-surface/30">
           Aucun accord fiable n'a été détecté.
         </div>
       </div>
@@ -67,11 +69,15 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek }: Cho
   }
 
   return (
-    <div className="w-full mt-2">
-      <div className="text-[10px] font-bold text-text-muted uppercase tracking-wider mb-1">Accords</div>
+    <div className="w-full mt-3">
+      <div className="text-[11px] font-bold text-text-muted uppercase tracking-wider mb-1.5 flex items-center gap-1.5">
+        Accords
+        <span className="text-[9px] font-normal text-text-muted/60">ⓘ</span>
+      </div>
       <div 
         ref={containerRef} 
-        className="w-full overflow-hidden h-10 border-x border-border/50 rounded-sm"
+        className="w-full overflow-hidden rounded-lg"
+        style={{ height: '80px' }}
       >
         <div ref={contentRef} className="relative h-full">
           {chords.map((chord, i) => (
@@ -83,6 +89,7 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek }: Cho
               duration={duration}
               isActive={activeChord === chord}
               confidence={chord.confidence}
+              tempo={tempo}
               onClick={onSeek}
             />
           ))}
