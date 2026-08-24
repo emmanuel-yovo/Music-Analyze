@@ -3,6 +3,7 @@ import WaveSurfer from 'wavesurfer.js';
 import { ChordBlock } from './ChordBlock';
 import { getActiveChord, ChordData } from '../../utils/getActiveChord';
 import { quantizeChordsToBeats } from '../../utils/quantizeChords';
+import { useWaveSurferSync } from '../../hooks/useWaveSurferSync';
 
 interface ChordTimelineProps {
   chords: ChordData[];
@@ -28,58 +29,7 @@ export function ChordTimeline({ chords, currentTime, duration, ws, onSeek, tempo
 
   const activeChord = getActiveChord(quantizedChords, currentTime);
 
-  useEffect(() => {
-    if (!ws || !containerRef.current || !contentRef.current) return;
-    const wrapper = ws.getWrapper();
-    const container = containerRef.current;
-    const content = contentRef.current;
-    
-    const syncScroll = () => { 
-      if (container) {
-        container.scrollLeft = wrapper.scrollLeft; 
-      }
-    };
-    
-    const syncWidth = () => { 
-      if (content && wrapper.scrollWidth > 0) {
-        content.style.width = `${wrapper.scrollWidth}px`; 
-      }
-    };
-
-    // Listen to ALL relevant events
-    wrapper.addEventListener('scroll', syncScroll);
-    ws.on('scroll', syncScroll);
-    ws.on('audioprocess', syncScroll);
-    ws.on('zoom', syncWidth);
-    ws.on('redraw', syncWidth);
-    ws.on('ready', syncWidth);
-    
-    // Use ResizeObserver on wrapper to catch any size changes
-    const resizeObserver = new ResizeObserver(() => {
-      syncWidth();
-      syncScroll();
-    });
-    resizeObserver.observe(wrapper);
-    
-    // Initial sync + delayed retry to catch late renders
-    syncWidth();
-    syncScroll();
-    const timer = setTimeout(() => {
-      syncWidth();
-      syncScroll();
-    }, 300);
-
-    return () => {
-      wrapper.removeEventListener('scroll', syncScroll);
-      ws.un('scroll', syncScroll);
-      ws.un('audioprocess', syncScroll);
-      ws.un('zoom', syncWidth);
-      ws.un('redraw', syncWidth);
-      ws.un('ready', syncWidth);
-      resizeObserver.disconnect();
-      clearTimeout(timer);
-    };
-  }, [ws]);
+  useWaveSurferSync(ws, containerRef, contentRef);
 
   if (!duration) return null;
 

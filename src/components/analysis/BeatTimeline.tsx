@@ -1,6 +1,7 @@
-import { useEffect, useRef, useMemo } from 'react';
+import { useRef, useMemo } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import { cn } from '../../lib/utils';
+import { useWaveSurferSync } from '../../hooks/useWaveSurferSync';
 
 interface BeatTimelineProps {
   beats: number[];
@@ -14,48 +15,7 @@ export function BeatTimeline({ beats, downbeats = [], currentTime, duration, ws 
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!ws || !containerRef.current || !contentRef.current) return;
-    
-    const wrapper = ws.getWrapper();
-    
-    const syncScroll = () => {
-      if (containerRef.current) {
-        containerRef.current.scrollLeft = wrapper.scrollLeft;
-      }
-    };
-    
-    const syncWidth = () => {
-      if (contentRef.current) {
-        contentRef.current.style.width = `${wrapper.scrollWidth}px`;
-      }
-    };
-
-    wrapper.addEventListener('scroll', syncScroll);
-    ws.on('scroll', syncScroll);
-    ws.on('audioprocess', syncScroll);
-    ws.on('zoom', syncWidth);
-    ws.on('redraw', syncWidth);
-    ws.on('ready', syncWidth);
-    
-    const resizeObserver = new ResizeObserver(() => { syncWidth(); syncScroll(); });
-    resizeObserver.observe(wrapper);
-    
-    syncWidth();
-    syncScroll();
-    const timer = setTimeout(() => { syncWidth(); syncScroll(); }, 300);
-
-    return () => {
-      wrapper.removeEventListener('scroll', syncScroll);
-      ws.un('scroll', syncScroll);
-      ws.un('audioprocess', syncScroll);
-      ws.un('zoom', syncWidth);
-      ws.un('redraw', syncWidth);
-      ws.un('ready', syncWidth);
-      resizeObserver.disconnect();
-      clearTimeout(timer);
-    };
-  }, [ws]);
+  useWaveSurferSync(ws, containerRef, contentRef);
 
   const activeIndex = useMemo(() => {
     let low = 0, high = beats.length - 1;
