@@ -4,7 +4,11 @@ import { Calendar, Clock, Music, ArrowRight, Trash2, Loader2, Search, Download, 
 import { getUserHistory, clearUserHistory, deleteHistoryItem, HistoryItem } from "../api/db";
 import { useAuth } from "../contexts/AuthContext";
 
-export function History() {
+interface HistoryProps {
+  onSelectHistory?: (item: HistoryItem) => void;
+}
+
+export function History({ onSelectHistory }: HistoryProps = {}) {
   const { currentUser } = useAuth();
   const [history, setHistory] = useState<HistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -151,6 +155,7 @@ export function History() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: index * 0.1 }}
               key={item.id}
+              onClick={() => onSelectHistory?.(item)}
               className="group flex flex-col md:flex-row md:items-center justify-between gap-4 p-5 bg-card border border-border hover:border-text-muted/30 rounded-2xl transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-4">

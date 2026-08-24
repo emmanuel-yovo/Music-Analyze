@@ -35,6 +35,12 @@ export default function App() {
     analysisState.resetAnalysis();
   };
 
+  const handleHistorySelect = (item: any) => {
+    analysisState.setResult(item.analysisData || item);
+    fileState.loadFromHistory(item.name);
+    setView('analysis');
+  };
+
   // Force login
   if (!currentUser) {
     return <LoginScreen />;
@@ -60,7 +66,7 @@ export default function App() {
           onBack={handleBackToDashboard}
         />
       )}
-      {view === 'history' && <History />}
+      {view === 'history' && <History onSelectHistory={handleHistorySelect} />}
       {view === 'settings' && <Settings />}
       {view === 'about' && <About />}
       {view === 'theme' && <Theme />}

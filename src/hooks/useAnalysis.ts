@@ -111,6 +111,7 @@ export function useAnalysis() {
     result,
     error,
     resetAnalysis,
-    clearError
+    clearError,
+    setResult
   };
 }

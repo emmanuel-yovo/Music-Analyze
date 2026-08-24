@@ -144,7 +144,7 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
     }
   }, [isLooping, ws]);
 
-  if (!audioUrl || !selectedFile || !analysisData) {
+  if (!selectedFile || !analysisData) {
     return null;
   }
 
@@ -181,14 +181,21 @@ export function Analysis({ fileState, analysisData, onBack }: AnalysisProps) {
               duration={duration || currentDuration} 
               ws={ws} 
             />
-            <Waveform 
-              audioUrl={audioUrl}
-              onReady={handleReady}
-              onTimeUpdate={setCurrentTime}
-              onPlay={() => setIsPlaying(true)}
-              onPause={() => setIsPlaying(false)}
-              onFinish={handleFinish}
-            />
+            {audioUrl ? (
+              <Waveform 
+                audioUrl={audioUrl}
+                onReady={handleReady}
+                onTimeUpdate={setCurrentTime}
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+                onFinish={handleFinish}
+              />
+            ) : (
+              <div className="bg-card border border-border rounded-xl px-4 py-6 shadow-sm flex flex-col items-center justify-center text-text-muted min-h-[180px] mb-2">
+                <span className="text-sm mb-1 font-bold">Mode Archive</span>
+                <p className="text-xs">Fichier audio non disponible. L'analyse musicale reste affichée.</p>
+              </div>
+            )}
             
             {visibleLayers.sections && (
               <SectionTimeline 

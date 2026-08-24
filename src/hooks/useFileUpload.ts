@@ -40,6 +40,12 @@ export function useFileUpload() {
     setAudioUrl('/demo/demo.mp3');
   }, [resetUpload]);
 
+  const loadFromHistory = useCallback((name: string) => {
+    resetUpload();
+    setSelectedFile({ name, size: 0 });
+    setAudioUrl(null); // We don't have the audio file for history items
+  }, [resetUpload]);
+
   const clearError = useCallback(() => setError(null), []);
 
   return {
@@ -49,6 +55,7 @@ export function useFileUpload() {
     handleFileSelect,
     resetUpload,
     loadDemo,
+    loadFromHistory,
     clearError
   };
 }
